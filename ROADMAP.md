@@ -2,7 +2,7 @@
 
 ## Phase 0 — Foundation
 
-**Goal:** todas las dependencias de Spring Boot necesarias el este proyecto están incluidas en el `pom.xml`
+**Goal:** todas las dependencias de Spring Boot necesarias el este proyecto están incluidas en el `pom.xml` Estado: Pendiente
 
 - Feature 1. Actualizar `pom.xml` con dependencias de Spring Boot pare consultar `https://api.open-meteo.com/v1/forecast`. Estado: Pendiente
 
