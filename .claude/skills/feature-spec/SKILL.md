@@ -18,6 +18,7 @@ Esta skill genera exactamente un directorio:
 - Revisa `.claude/skills/feature-spec/spec-template.md` y crea un nuevo `spec.md` con la misma estructura.
 - Entrevista al usuario exhaustivamente hasta que llegues a un entendimiento común sobre cada sección del  `spec.md`. Asegúrate que el usuario revise y apruebe la `spec.md`.
 - El contenido de `spec.md` debe estar en español.
+- Cuando el usuario haya aprobado la `spec.md`, crea una rama `feature/<feature-name>` desde `sdd` y aplica un commit con la `spec.md` en dicha rama.
 
 Encontrar _hechos_ es tu trabajo, nunca el del usuario. Cuando una pregunta requiera un dato del entorno (sistema de archivos, herramientas, etc.), envía un subagente para obtenerlo; No le pidas al usuario nada que tú mismo puedas averiguar.
 
