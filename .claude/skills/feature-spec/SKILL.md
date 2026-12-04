@@ -10,7 +10,7 @@ Convierte el siguiente feature aún no implementada de `ROADMAP.md` en una espec
 
 Esta skill genera exactamente un directorio:
 ```
-specs/YYYY-MM-DD-<feature-name>/
+.sdd/specs/YYYY-MM-DD-<feature-name>/
 ├── spec.md            — lo que estamos construyendo en esta fase y cómo sabemos que es correcto
 ```
 # Proceso
