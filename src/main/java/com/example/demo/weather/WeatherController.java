@@ -1,5 +1,6 @@
 package com.example.demo.weather;
 
+import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -30,6 +31,17 @@ public class WeatherController {
 	@GetMapping("/weather/current")
 	public TiempoActual tiempoActual(@RequestParam(required = false) String city) {
 		return servicio.tiempoActual(city);
+	}
+
+	/**
+	 * Devuelve el tiempo actual de varias ciudades.
+	 *
+	 * @param cities nombres de ciudades separados por {@code ;}
+	 * @return un resultado por ciudad, en el orden solicitado
+	 */
+	@GetMapping("/weather/current/batch")
+	public List<ResultadoTiempoActual> tiempoActualVarias(@RequestParam(required = false) String cities) {
+		return servicio.tiempoActualVarias(cities);
 	}
 
 	/**

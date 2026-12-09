@@ -1,6 +1,6 @@
 # SPEC 04 — Tiempo actual de varias ciudades
 
-**Status:** Sin empezar
+**Status:** Terminado
 
 ## Objetivo
 

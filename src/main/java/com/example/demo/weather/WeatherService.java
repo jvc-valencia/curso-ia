@@ -1,5 +1,6 @@
 package com.example.demo.weather;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
 import org.springframework.stereotype.Service;
@@ -9,6 +10,9 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class WeatherService {
+
+	private static final String SEPARADOR_CIUDADES = ";";
+	private static final int MAX_CIUDADES = 10;
 
 	private final OpenMeteoClient cliente;
 
@@ -64,6 +68,42 @@ public class WeatherService {
 				ciudad.latitude(),
 				ciudad.longitude(),
 				dias(diario));
+	}
+
+	/**
+	 * Devuelve el tiempo actual de varias ciudades, en el orden solicitado.
+	 *
+	 * @param cities nombres de ciudades separados por {@code ;}
+	 * @return un resultado por ciudad, con el tiempo o el error de esa ciudad
+	 * @throws CiudadInvalidaException si {@code cities} es nulo, está en blanco, tiene algún elemento vacío
+	 *         o supera las 10 ciudades
+	 */
+	public List<ResultadoTiempoActual> tiempoActualVarias(String cities) {
+		return validarCiudades(cities).stream()
+				.map(this::consultarCiudad)
+				.toList();
+	}
+
+	private ResultadoTiempoActual consultarCiudad(String query) {
+		try {
+			return ResultadoTiempoActual.exito(query, tiempoActual(query));
+		} catch (CiudadNoEncontradaException | OpenMeteoNoDisponibleException e) {
+			return ResultadoTiempoActual.fallo(query, e.getMessage());
+		}
+	}
+
+	private List<String> validarCiudades(String cities) {
+		if (cities == null || cities.isBlank()) {
+			throw new CiudadInvalidaException("El parámetro cities es obligatorio");
+		}
+		var ciudades = Arrays.stream(cities.split(SEPARADOR_CIUDADES, -1)).map(String::strip).toList();
+		if (ciudades.stream().anyMatch(String::isEmpty)) {
+			throw new CiudadInvalidaException("El parámetro cities no admite ciudades vacías");
+		}
+		if (ciudades.size() > MAX_CIUDADES) {
+			throw new CiudadInvalidaException("El parámetro cities admite como máximo " + MAX_CIUDADES + " ciudades");
+		}
+		return ciudades;
 	}
 
 	private List<DiaPronostico> dias(PronosticoDiario diario) {
