@@ -1,6 +1,6 @@
-# SPEC 02 — Tiempo actual de una ciudad
+    # SPEC 02 — Tiempo actual de una ciudad
 
-**Status:** Sin empezar
+**Status:** Terminado
 
 ## Objetivo
 
