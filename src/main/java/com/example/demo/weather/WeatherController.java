@@ -45,6 +45,17 @@ public class WeatherController {
 	}
 
 	/**
+	 * Devuelve el pronóstico de los próximos 7 días de varias ciudades.
+	 *
+	 * @param cities nombres de ciudades separados por {@code ;}
+	 * @return un resultado por ciudad, en el orden solicitado
+	 */
+	@GetMapping("/weather/week/batch")
+	public List<ResultadoPronosticoSemanal> pronosticoSemanalVarias(@RequestParam(required = false) String cities) {
+		return servicio.pronosticoSemanalVarias(cities);
+	}
+
+	/**
 	 * Devuelve el pronóstico de los próximos 7 días de una ciudad.
 	 *
 	 * @param city nombre de la ciudad, opcionalmente seguido de {@code , País}

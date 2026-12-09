@@ -86,6 +86,20 @@ public class WeatherService {
 				ResultadoTiempoActual::fallo);
 	}
 
+	/**
+	 * Devuelve el pronóstico de los próximos 7 días de varias ciudades, en el orden solicitado.
+	 *
+	 * @param cities nombres de ciudades separados por {@code ;}
+	 * @return un resultado por ciudad, con el pronóstico o el error de esa ciudad
+	 * @throws CiudadInvalidaException si {@code cities} es nulo, está en blanco, tiene algún elemento vacío
+	 *         o supera las 10 ciudades
+	 */
+	public List<ResultadoPronosticoSemanal> pronosticoSemanalVarias(String cities) {
+		return consultarVarias(cities,
+				query -> ResultadoPronosticoSemanal.exito(query, pronosticoSemanal(query)),
+				ResultadoPronosticoSemanal::fallo);
+	}
+
 	private <R> List<R> consultarVarias(
 			String cities, Function<String, R> consulta, BiFunction<String, String, R> fallo) {
 		return validarCiudades(cities).stream()
