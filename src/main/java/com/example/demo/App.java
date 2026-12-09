@@ -2,11 +2,13 @@ package com.example.demo;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 /**
  * Punto de entrada del servicio web del tiempo.
  */
 @SpringBootApplication
+@ConfigurationPropertiesScan
 public class App {
 
 	/**
