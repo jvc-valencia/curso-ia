@@ -128,6 +128,33 @@ class PronosticoSemanalVariasTest extends PruebaIntegracionOpenMeteo {
 	}
 
 	@Test
+	void deberiaResponder400SiAlgunElementoEstaVacio() throws Exception {
+		for (var cities : new String[] {"Quito;;Lima", "Quito;", ";Quito", "Quito; ;Lima"}) {
+			mockMvc.perform(get(RUTA).param("cities", cities))
+					.andExpect(status().isBadRequest())
+					.andExpect(jsonPath("$.error").isNotEmpty());
+		}
+	}
+
+	@Test
+	void deberiaResponder400ConMasDeDiezCiudades() throws Exception {
+		mockMvc.perform(get(RUTA).param("cities", ciudades(11)))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.error").isNotEmpty());
+	}
+
+	@Test
+	void deberiaResponder200ConDiezCiudades() throws Exception {
+		for (var i = 0; i < 10; i++) {
+			simularCiudadCorrecta();
+		}
+
+		mockMvc.perform(get(RUTA).param("cities", ciudades(10)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(10));
+	}
+
+	@Test
 	void deberiaResponder400SinCities() throws Exception {
 		mockMvc.perform(get(RUTA))
 				.andExpect(status().isBadRequest())
