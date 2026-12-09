@@ -113,6 +113,27 @@ class TiempoActualTest {
 				.andExpect(status().isOk());
 	}
 
+	@Test
+	void deberiaResponder400SinCity() throws Exception {
+		mockMvc.perform(get("/weather/current"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.error").isNotEmpty());
+	}
+
+	@Test
+	void deberiaResponder400ConCityVacia() throws Exception {
+		mockMvc.perform(get("/weather/current").param("city", ""))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.error").isNotEmpty());
+	}
+
+	@Test
+	void deberiaResponder400ConCitySoloEspacios() throws Exception {
+		mockMvc.perform(get("/weather/current").param("city", "   "))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.error").isNotEmpty());
+	}
+
 	// El matcher queryParam de Spring compara el valor sin decodificar; este lo decodifica.
 	private static RequestMatcher parametro(String nombre, String valorEsperado) {
 		return peticion -> {

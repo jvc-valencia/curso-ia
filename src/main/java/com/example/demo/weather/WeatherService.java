@@ -24,9 +24,10 @@ public class WeatherService {
 	 *
 	 * @param city nombre de la ciudad, opcionalmente seguido de {@code , País}
 	 * @return el tiempo actual de la ciudad
+	 * @throws CiudadInvalidaException si {@code city} es nulo, está vacío o solo tiene espacios
 	 */
 	public TiempoActual tiempoActual(String city) {
-		var ciudad = cliente.buscarCiudad(city).orElseThrow();
+		var ciudad = cliente.buscarCiudad(validar(city)).orElseThrow();
 		var actual = cliente.obtenerCondicionesActuales(ciudad);
 		return new TiempoActual(
 				ciudad.name(),
@@ -41,6 +42,13 @@ public class WeatherService {
 				actual.precipitation(),
 				actual.weatherCode(),
 				DescripcionesWmo.describir(actual.weatherCode()));
+	}
+
+	private String validar(String city) {
+		if (city == null || city.isBlank()) {
+			throw new CiudadInvalidaException("El parámetro city es obligatorio");
+		}
+		return city.strip();
 	}
 
 }
