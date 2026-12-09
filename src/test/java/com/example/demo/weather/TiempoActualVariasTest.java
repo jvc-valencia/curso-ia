@@ -1,6 +1,5 @@
 package com.example.demo.weather;
 
-import static java.util.stream.Collectors.joining;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
@@ -9,7 +8,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
@@ -167,18 +165,9 @@ class TiempoActualVariasTest extends PruebaIntegracionOpenMeteo {
 				.andExpect(jsonPath("$.error").isNotEmpty());
 	}
 
-	private static String ciudades(int cantidad) {
-		return IntStream.rangeClosed(1, cantidad).mapToObj(i -> "Ciudad" + i).collect(joining(";"));
-	}
-
 	private void simularCiudadCorrecta() {
 		simularGeocodificacion();
 		simularPronosticoCorrecto();
-	}
-
-	private void simularCiudadNoEncontrada() {
-		servidor.expect(requestTo(startsWith(URL_GEOCODIFICACION)))
-				.andRespond(withSuccess("{\"generationtime_ms\":0.04}", MediaType.APPLICATION_JSON));
 	}
 
 	private void simularPronosticoCorrecto() {

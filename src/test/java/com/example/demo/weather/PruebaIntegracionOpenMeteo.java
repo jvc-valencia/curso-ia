@@ -1,6 +1,7 @@
 package com.example.demo.weather;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
+import static java.util.stream.Collectors.joining;
 import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
@@ -8,6 +9,7 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 import java.util.List;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.AfterEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.restclient.test.autoconfigure.AutoConfigureMockRestServiceServer;
@@ -62,6 +64,15 @@ abstract class PruebaIntegracionOpenMeteo {
 		peticion.andExpect(method(HttpMethod.GET));
 		peticion.andRespond(withSuccess(RESPUESTA_GEOCODIFICACION, MediaType.APPLICATION_JSON));
 		return peticion;
+	}
+
+	protected void simularCiudadNoEncontrada() {
+		servidor.expect(requestTo(startsWith(URL_GEOCODIFICACION)))
+				.andRespond(withSuccess("{\"generationtime_ms\":0.04}", MediaType.APPLICATION_JSON));
+	}
+
+	protected static String ciudades(int cantidad) {
+		return IntStream.rangeClosed(1, cantidad).mapToObj(i -> "Ciudad" + i).collect(joining(";"));
 	}
 
 }
