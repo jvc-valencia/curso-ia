@@ -28,8 +28,7 @@ public class WeatherService {
 	 * @throws CiudadNoEncontradaException si la geocodificación no encuentra la ciudad
 	 */
 	public TiempoActual tiempoActual(String city) {
-		var nombre = validar(city);
-		var ciudad = cliente.buscarCiudad(nombre).orElseThrow(() -> new CiudadNoEncontradaException(nombre));
+		var ciudad = resolverCiudad(city);
 		var actual = cliente.obtenerCondicionesActuales(ciudad);
 		return new TiempoActual(
 				ciudad.name(),
@@ -44,6 +43,11 @@ public class WeatherService {
 				actual.precipitation(),
 				actual.weatherCode(),
 				DescripcionesWmo.describir(actual.weatherCode()));
+	}
+
+	private Ciudad resolverCiudad(String city) {
+		var nombre = validar(city);
+		return cliente.buscarCiudad(nombre).orElseThrow(() -> new CiudadNoEncontradaException(nombre));
 	}
 
 	private String validar(String city) {
