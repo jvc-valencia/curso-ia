@@ -1,6 +1,8 @@
 # SPEC 01 — Base Spring Boot del servicio del tiempo
 
-**Status:** Sin empezar
+**Status:** Terminado
+
+
 
 ## Objetivo
 
