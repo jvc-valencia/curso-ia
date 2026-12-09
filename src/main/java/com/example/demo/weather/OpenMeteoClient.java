@@ -13,6 +13,9 @@ import org.springframework.web.client.RestClientException;
 @Component
 public class OpenMeteoClient {
 
+	private static final String VARIABLES_DIARIAS =
+			"weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum";
+
 	private static final String VARIABLES_ACTUALES =
 			"temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,precipitation,weather_code";
 
@@ -61,6 +64,23 @@ public class OpenMeteoClient {
 		return respuesta.current();
 	}
 
+	/**
+	 * Consulta el pronóstico de los próximos 7 días en las coordenadas de la ciudad.
+	 *
+	 * @param ciudad ciudad ya resuelta
+	 * @return el pronóstico diario
+	 * @throws OpenMeteoNoDisponibleException si Open-Meteo falla o no responde
+	 */
+	public PronosticoDiario obtenerPronosticoDiario(Ciudad ciudad) {
+		var respuesta = llamar(() -> restClient.get()
+				.uri(propiedades.forecastUrl()
+						+ "?latitude={lat}&longitude={lon}&daily={variables}&forecast_days=7&timezone=auto",
+						ciudad.latitude(), ciudad.longitude(), VARIABLES_DIARIAS)
+				.retrieve()
+				.body(RespuestaPronosticoDiario.class));
+		return respuesta.daily();
+	}
+
 	private <T> T llamar(Supplier<T> llamada) {
 		try {
 			return llamada.get();
@@ -77,6 +97,9 @@ public class OpenMeteoClient {
 	}
 
 	private record RespuestaPronostico(CondicionesActuales current) {
+	}
+
+	private record RespuestaPronosticoDiario(PronosticoDiario daily) {
 	}
 
 }

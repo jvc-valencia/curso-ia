@@ -32,4 +32,15 @@ public class WeatherController {
 		return servicio.tiempoActual(city);
 	}
 
+	/**
+	 * Devuelve el pronóstico de los próximos 7 días de una ciudad.
+	 *
+	 * @param city nombre de la ciudad, opcionalmente seguido de {@code , País}
+	 * @return el pronóstico semanal de la ciudad
+	 */
+	@GetMapping("/weather/week")
+	public PronosticoSemanal pronosticoSemanal(@RequestParam(required = false) String city) {
+		return servicio.pronosticoSemanal(city);
+	}
+
 }

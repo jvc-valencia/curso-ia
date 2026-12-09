@@ -1,5 +1,7 @@
 package com.example.demo.weather;
 
+import java.util.List;
+import java.util.stream.IntStream;
 import org.springframework.stereotype.Service;
 
 /**
@@ -43,6 +45,37 @@ public class WeatherService {
 				actual.precipitation(),
 				actual.weatherCode(),
 				DescripcionesWmo.describir(actual.weatherCode()));
+	}
+
+	/**
+	 * Devuelve el pronóstico de los próximos 7 días de una ciudad.
+	 *
+	 * @param city nombre de la ciudad, opcionalmente seguido de {@code , País}
+	 * @return el pronóstico semanal de la ciudad
+	 * @throws CiudadInvalidaException si {@code city} es nulo, está vacío o solo tiene espacios
+	 * @throws CiudadNoEncontradaException si la geocodificación no encuentra la ciudad
+	 */
+	public PronosticoSemanal pronosticoSemanal(String city) {
+		var ciudad = resolverCiudad(city);
+		var diario = cliente.obtenerPronosticoDiario(ciudad);
+		return new PronosticoSemanal(
+				ciudad.name(),
+				ciudad.country(),
+				ciudad.latitude(),
+				ciudad.longitude(),
+				dias(diario));
+	}
+
+	private List<DiaPronostico> dias(PronosticoDiario diario) {
+		return IntStream.range(0, diario.time().size())
+				.mapToObj(i -> new DiaPronostico(
+						diario.time().get(i),
+						diario.temperatureMax().get(i),
+						diario.temperatureMin().get(i),
+						diario.precipitation().get(i),
+						diario.weatherCode().get(i),
+						DescripcionesWmo.describir(diario.weatherCode().get(i))))
+				.toList();
 	}
 
 	private Ciudad resolverCiudad(String city) {
