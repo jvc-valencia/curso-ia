@@ -35,4 +35,16 @@ public class ApiExceptionHandler {
 		return new ErrorRespuesta(excepcion.getMessage());
 	}
 
+	/**
+	 * Responde 502 cuando Open-Meteo no está disponible.
+	 *
+	 * @param excepcion error al consultar Open-Meteo
+	 * @return el cuerpo de error
+	 */
+	@ExceptionHandler(OpenMeteoNoDisponibleException.class)
+	@ResponseStatus(HttpStatus.BAD_GATEWAY)
+	public ErrorRespuesta openMeteoNoDisponible(OpenMeteoNoDisponibleException excepcion) {
+		return new ErrorRespuesta(excepcion.getMessage());
+	}
+
 }

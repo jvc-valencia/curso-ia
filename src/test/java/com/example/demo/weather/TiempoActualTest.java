@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -141,6 +142,25 @@ class TiempoActualTest {
 
 		mockMvc.perform(get("/weather/current").param("city", "zzzxqwv"))
 				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.error").isNotEmpty());
+	}
+
+	@Test
+	void deberiaResponder502SiLaGeocodificacionFalla() throws Exception {
+		servidor.expect(requestTo(startsWith(URL_GEOCODIFICACION))).andRespond(withServerError());
+
+		mockMvc.perform(get("/weather/current").param("city", "La Paz"))
+				.andExpect(status().isBadGateway())
+				.andExpect(jsonPath("$.error").isNotEmpty());
+	}
+
+	@Test
+	void deberiaResponder502SiElPronosticoFalla() throws Exception {
+		simularGeocodificacion();
+		servidor.expect(requestTo(startsWith(URL_PRONOSTICO))).andRespond(withServerError());
+
+		mockMvc.perform(get("/weather/current").param("city", "La Paz"))
+				.andExpect(status().isBadGateway())
 				.andExpect(jsonPath("$.error").isNotEmpty());
 	}
 

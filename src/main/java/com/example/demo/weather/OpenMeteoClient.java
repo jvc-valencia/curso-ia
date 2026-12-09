@@ -2,8 +2,10 @@ package com.example.demo.weather;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
 /**
  * Cliente HTTP de las APIs de geocodificación y pronóstico de Open-Meteo.
@@ -33,12 +35,13 @@ public class OpenMeteoClient {
 	 *
 	 * @param nombre nombre de la ciudad, opcionalmente seguido de {@code , País}
 	 * @return la ciudad encontrada, o vacío si la geocodificación no devuelve resultados
+	 * @throws OpenMeteoNoDisponibleException si Open-Meteo falla o no responde
 	 */
 	public Optional<Ciudad> buscarCiudad(String nombre) {
-		var respuesta = restClient.get()
+		var respuesta = llamar(() -> restClient.get()
 				.uri(propiedades.geocodingUrl() + "?name={name}&count=1&language=es", nombre)
 				.retrieve()
-				.body(RespuestaGeocodificacion.class);
+				.body(RespuestaGeocodificacion.class));
 		return respuesta.results().stream().findFirst();
 	}
 
@@ -47,14 +50,23 @@ public class OpenMeteoClient {
 	 *
 	 * @param ciudad ciudad ya resuelta
 	 * @return las condiciones actuales
+	 * @throws OpenMeteoNoDisponibleException si Open-Meteo falla o no responde
 	 */
 	public CondicionesActuales obtenerCondicionesActuales(Ciudad ciudad) {
-		var respuesta = restClient.get()
+		var respuesta = llamar(() -> restClient.get()
 				.uri(propiedades.forecastUrl() + "?latitude={lat}&longitude={lon}&current={variables}&timezone=auto",
 						ciudad.latitude(), ciudad.longitude(), VARIABLES_ACTUALES)
 				.retrieve()
-				.body(RespuestaPronostico.class);
+				.body(RespuestaPronostico.class));
 		return respuesta.current();
+	}
+
+	private <T> T llamar(Supplier<T> llamada) {
+		try {
+			return llamada.get();
+		} catch (RestClientException e) {
+			throw new OpenMeteoNoDisponibleException(e);
+		}
 	}
 
 	private record RespuestaGeocodificacion(List<Ciudad> results) {
