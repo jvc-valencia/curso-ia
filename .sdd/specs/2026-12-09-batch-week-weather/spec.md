@@ -1,6 +1,6 @@
 # SPEC 05 — Pronóstico semanal de varias ciudades
 
-**Status:** Sin empezar
+**Status:** Terminado
 
 ## Objetivo
 

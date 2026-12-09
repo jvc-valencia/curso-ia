@@ -27,55 +27,55 @@ Rama: `feature/batch-week-weather`. Spec: `spec.md` (mismo directorio).
 ## Paso 0 — Preparación
 
 - [x] Commit de la implementación de la SPEC 04 en `feature/batch-current-weather` y merge en `feature/batch-week-weather`.
-- [ ] Confirmar el estado de partida: `./mvnw test` verde con 45 tests.
+- [x] Confirmar el estado de partida: `./mvnw test` verde con 45 tests.
 
 **Criterio de éxito:** build verde en `feature/batch-week-weather` con el código de las SPEC 01 a 04.
 
 ## Paso 1 — Refactor de producción: `consultarVarias`
 
-- [ ] En `WeatherService`, extraer `consultarVarias(cities, consulta, fallo)` desde `tiempoActualVarias` y eliminar `consultarCiudad`.
-- [ ] `tiempoActualVarias` pasa a delegar en él, sin cambiar firma ni comportamiento.
-- [ ] Commit: `refactor: extrae consultarVarias en WeatherService`.
+- [x] En `WeatherService`, extraer `consultarVarias(cities, consulta, fallo)` desde `tiempoActualVarias` y eliminar `consultarCiudad`.
+- [x] `tiempoActualVarias` pasa a delegar en él, sin cambiar firma ni comportamiento.
+- [x] Commit: `refactor: extrae consultarVarias en WeatherService`.
 
 **Criterio de éxito:** `./mvnw test` sigue con los mismos 45 tests en verde sin modificar ningún test.
 
 ## Paso 2 — Refactor de tests: ayudantes compartidos
 
-- [ ] Mover `simularCiudadNoEncontrada()` y `ciudades(int)` de `TiempoActualVariasTest` a `PruebaIntegracionOpenMeteo` (`protected`, y `static` para `ciudades`).
-- [ ] No cambiar nombres ni comportamiento de los 13 tests de `TiempoActualVariasTest`.
-- [ ] Commit: `refactor(test): comparte los ayudantes de los tests batch`.
+- [x] Mover `simularCiudadNoEncontrada()` y `ciudades(int)` de `TiempoActualVariasTest` a `PruebaIntegracionOpenMeteo` (`protected`, y `static` para `ciudades`).
+- [x] No cambiar nombres ni comportamiento de los 13 tests de `TiempoActualVariasTest`.
+- [x] Commit: `refactor(test): comparte los ayudantes de los tests batch`.
 
 **Criterio de éxito:** `./mvnw test` verde con los mismos 45 tests.
 
 ## Paso 3 — Endpoint y validación de `cities` (criterios 10 y 11)
 
-- [ ] Crear `PronosticoSemanalVariasTest` con, en rojo:
-  - [ ] `deberiaResponder400SinCities` (criterio 10).
-  - [ ] `deberiaResponder400ConCitiesVaciaOSoloEspacios` (criterio 11).
-- [ ] Confirmar que fallan con 404 (la ruta no existe).
-- [ ] Crear `ResultadoPronosticoSemanal`, `WeatherService.pronosticoSemanalVarias` (delegando en `consultarVarias`) y `GET /weather/week/batch` en `WeatherController`, con JavaDoc.
+- [x] Crear `PronosticoSemanalVariasTest` con, en rojo:
+  - [x] `deberiaResponder400SinCities` (criterio 10).
+  - [x] `deberiaResponder400ConCitiesVaciaOSoloEspacios` (criterio 11).
+- [x] Confirmar que fallan con 404 (la ruta no existe).
+- [x] Crear `ResultadoPronosticoSemanal`, `WeatherService.pronosticoSemanalVarias` (delegando en `consultarVarias`) y `GET /weather/week/batch` en `WeatherController`, con JavaDoc.
 
 **Criterio de éxito:** los 2 tests pasan de rojo (404) a verde (400 con `{"error": ...}`).
 
 ## Paso 4 — Camino feliz (criterios 1, 2, 3, 4, 5 y 9)
 
-- [ ] Agregar a `PronosticoSemanalVariasTest` (JSON de 7 días con valores conocidos):
-  - [ ] `deberiaDevolverUnResultadoPorCiudadEnElOrdenSolicitado` (criterios 1 y 2): 200, array de 2, `query`, `forecast.days` de 7 elementos y `error` ausente en cada uno.
-  - [ ] `deberiaDevolverUnSoloElementoConUnaCiudad` (criterio 5).
-  - [ ] `deberiaEnviarCiudadYPaisALaGeocodificacion` (criterio 3): `name=La Paz, Bolivia`.
-  - [ ] `deberiaRecortarLosEspaciosDeCadaCiudad` (criterio 4).
-  - [ ] `deberiaDevolverUnElementoPorCadaCiudadRepetida` (criterio 9).
+- [x] Agregar a `PronosticoSemanalVariasTest` (JSON de 7 días con valores conocidos):
+  - [x] `deberiaDevolverUnResultadoPorCiudadEnElOrdenSolicitado` (criterios 1 y 2): 200, array de 2, `query`, `forecast.days` de 7 elementos y `error` ausente en cada uno.
+  - [x] `deberiaDevolverUnSoloElementoConUnaCiudad` (criterio 5).
+  - [x] `deberiaEnviarCiudadYPaisALaGeocodificacion` (criterio 3): `name=La Paz, Bolivia`.
+  - [x] `deberiaRecortarLosEspaciosDeCadaCiudad` (criterio 4).
+  - [x] `deberiaDevolverUnElementoPorCadaCiudadRepetida` (criterio 9).
 
 **Criterio de éxito:** los tests pasan; si alguno nace en verde (por la lógica compartida), se demuestra su sensibilidad con una mutación temporal (p. ej. devolver la lista sin recortar o invertida), revertida con `git checkout` antes del commit.
 
 ## Paso 5 — Fallos parciales (criterios 6, 7 y 8)
 
-- [ ] Agregar:
-  - [ ] `deberiaMarcarConErrorSoloLaCiudadNoEncontrada` (criterio 6): 200, el elemento fallido tiene `error` y no `forecast`.
-  - [ ] `deberiaMarcarConErrorSoloLaCiudadCuyoPronosticoFalla` (criterio 7): pronóstico 500 en una ciudad.
-  - [ ] `deberiaResponder200ConTodosLosElementosConErrorSiNingunaCiudadExiste` (criterio 8).
-- [ ] Demostrar sensibilidad: quitar la captura en `consultarVarias` debe poner en rojo los tres (404 o 502 en lugar de 200); revertir.
-- [ ] Commit del conjunto de los pasos 3 a 5: `feat: GET /weather/week/batch devuelve el pronóstico semanal de varias ciudades`.
+- [x] Agregar:
+  - [x] `deberiaMarcarConErrorSoloLaCiudadNoEncontrada` (criterio 6): 200, el elemento fallido tiene `error` y no `forecast`.
+  - [x] `deberiaMarcarConErrorSoloLaCiudadCuyoPronosticoFalla` (criterio 7): pronóstico 500 en una ciudad.
+  - [x] `deberiaResponder200ConTodosLosElementosConErrorSiNingunaCiudadExiste` (criterio 8).
+- [x] Demostrar sensibilidad: quitar la captura en `consultarVarias` debe poner en rojo los tres (404 o 502 en lugar de 200); revertir.
+- [x] Commit del conjunto de los pasos 3 a 5: `feat: GET /weather/week/batch devuelve el pronóstico semanal de varias ciudades`.
 
 **Criterio de éxito:** los 3 tests pasan con el código real y fallan con la mutación; árbol limpio tras revertir.
 
@@ -83,21 +83,21 @@ Rama: `feature/batch-week-weather`. Spec: `spec.md` (mismo directorio).
 
 La validación ya es compartida, por lo que estos tests no nacen en rojo.
 
-- [ ] Agregar:
-  - [ ] `deberiaResponder400SiAlgunElementoEstaVacio` (criterio 12): `Quito;;Lima`, `Quito;`, `;Quito`, `Quito; ;Lima`; sin llamadas a Open-Meteo.
-  - [ ] `deberiaResponder400ConMasDeDiezCiudades` (criterio 13): sin llamadas a Open-Meteo.
-  - [ ] `deberiaResponder200ConDiezCiudades` (criterio 14).
-- [ ] Demostrar sensibilidad: quitar la comprobación de elementos vacíos pone en rojo el criterio 12; cambiar `MAX_CIUDADES` a 11 pone en rojo el 13; cambiarlo a 9 pone en rojo el 14; revertir.
-- [ ] Commit: `test: cubre los límites y elementos vacíos de /weather/week/batch`.
+- [x] Agregar:
+  - [x] `deberiaResponder400SiAlgunElementoEstaVacio` (criterio 12): `Quito;;Lima`, `Quito;`, `;Quito`, `Quito; ;Lima`; sin llamadas a Open-Meteo.
+  - [x] `deberiaResponder400ConMasDeDiezCiudades` (criterio 13): sin llamadas a Open-Meteo.
+  - [x] `deberiaResponder200ConDiezCiudades` (criterio 14).
+- [x] Demostrar sensibilidad: quitar la comprobación de elementos vacíos pone en rojo el criterio 12; cambiar `MAX_CIUDADES` a 11 pone en rojo el 13; cambiarlo a 9 pone en rojo el 14; revertir.
+- [x] Commit: `test: cubre los límites y elementos vacíos de /weather/week/batch`.
 
 **Criterio de éxito:** los 3 tests pasan y cada mutación los pone en rojo.
 
 ## Paso 7 — Verificación final
 
-- [ ] `./mvnw verify` verde, con Checkstyle sin violaciones.
-- [ ] Prueba manual contra la API real (única que usa la red), con la aplicación en el 8080: `GET /weather/week/batch?cities=La Paz, Bolivia;Quito;zzzxqwv` devuelve 200 con tres elementos (dos con `forecast` de 7 días y el último con `error`); sin `cities` devuelve 400; con 11 ciudades devuelve 400.
-- [ ] Marcar `Status: Terminado` en `spec.md` y agregar «Feature 5» a la Fase 2 de `ROADMAP.md`.
-- [ ] Commit: `docs: marca como terminada la spec 05`.
+- [x] `./mvnw verify` verde, con Checkstyle sin violaciones.
+- [x] Prueba manual contra la API real (única que usa la red), con la aplicación en el 8081 (el 8080 estaba ocupado por otra aplicación ajena al proyecto): `GET /weather/week/batch?cities=La Paz, Bolivia;Quito;zzzxqwv` devuelve 200 con tres elementos (dos con `forecast` de 7 días y el último con `error`); sin `cities` devuelve 400; con 11 ciudades devuelve 400.
+- [x] Marcar `Status: Terminado` en `spec.md` y agregar «Feature 5» a la Fase 2 de `ROADMAP.md`.
+- [x] Commit: `docs: marca como terminada la spec 05`.
 
 **Criterio de éxito:** los tres resultados de la prueba manual coinciden y el build está verde.
 

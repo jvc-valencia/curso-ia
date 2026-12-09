@@ -14,3 +14,4 @@
 ## Phase 2 — Soportar consulta pronósticos del tiempo para varias ciudades
 
 - Feature 4. GET `/weather/current/batch?cities=<city-1>;<city-2>` que retorna el estado actual del tiempo para varias ciudades. Estado: Terminado
+- Feature 5. GET `/weather/week/batch?cities=<city-1>;<city-2>` que retorna el pronóstico semanal del tiempo para varias ciudades. Estado: Terminado
