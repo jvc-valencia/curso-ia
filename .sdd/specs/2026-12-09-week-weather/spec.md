@@ -1,6 +1,6 @@
 # SPEC 03 — Pronóstico semanal de una ciudad
 
-**Status:** Sin empezar
+**Status:** Terminado
 
 ## Objetivo
 

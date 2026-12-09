@@ -9,7 +9,7 @@
 ## Phase 1 — Soportar consulta pronósticos del tiempo para una ciudad
 
 - Feature 2. GET `/weather/current?city=<city-name>` que retorna el estado actual del tiempo para la ciudad especificada. Estado: Terminado
-- Feature 2. GET `/weather/week?city=<city-name>` que retorna el pronóstico semanal del tiempo para la ciudad especificada. Estado: Pendiente
+- Feature 2. GET `/weather/week?city=<city-name>` que retorna el pronóstico semanal del tiempo para la ciudad especificada. Estado: Terminado
 
 ## Phase 2 — Soportar consulta pronósticos del tiempo para varias ciudades
 TO-DO
