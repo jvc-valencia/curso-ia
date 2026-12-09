@@ -134,6 +134,16 @@ class TiempoActualTest {
 				.andExpect(jsonPath("$.error").isNotEmpty());
 	}
 
+	@Test
+	void deberiaResponder404SiLaCiudadNoExiste() throws Exception {
+		servidor.expect(requestTo(startsWith(URL_GEOCODIFICACION)))
+				.andRespond(withSuccess("{\"generationtime_ms\":0.04}", MediaType.APPLICATION_JSON));
+
+		mockMvc.perform(get("/weather/current").param("city", "zzzxqwv"))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.error").isNotEmpty());
+	}
+
 	// El matcher queryParam de Spring compara el valor sin decodificar; este lo decodifica.
 	private static RequestMatcher parametro(String nombre, String valorEsperado) {
 		return peticion -> {

@@ -25,9 +25,11 @@ public class WeatherService {
 	 * @param city nombre de la ciudad, opcionalmente seguido de {@code , País}
 	 * @return el tiempo actual de la ciudad
 	 * @throws CiudadInvalidaException si {@code city} es nulo, está vacío o solo tiene espacios
+	 * @throws CiudadNoEncontradaException si la geocodificación no encuentra la ciudad
 	 */
 	public TiempoActual tiempoActual(String city) {
-		var ciudad = cliente.buscarCiudad(validar(city)).orElseThrow();
+		var nombre = validar(city);
+		var ciudad = cliente.buscarCiudad(nombre).orElseThrow(() -> new CiudadNoEncontradaException(nombre));
 		var actual = cliente.obtenerCondicionesActuales(ciudad);
 		return new TiempoActual(
 				ciudad.name(),

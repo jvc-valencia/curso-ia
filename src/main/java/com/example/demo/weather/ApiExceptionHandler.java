@@ -23,4 +23,16 @@ public class ApiExceptionHandler {
 		return new ErrorRespuesta(excepcion.getMessage());
 	}
 
+	/**
+	 * Responde 404 cuando la ciudad no existe.
+	 *
+	 * @param excepcion error de ciudad no encontrada
+	 * @return el cuerpo de error
+	 */
+	@ExceptionHandler(CiudadNoEncontradaException.class)
+	@ResponseStatus(HttpStatus.NOT_FOUND)
+	public ErrorRespuesta ciudadNoEncontrada(CiudadNoEncontradaException excepcion) {
+		return new ErrorRespuesta(excepcion.getMessage());
+	}
+
 }
