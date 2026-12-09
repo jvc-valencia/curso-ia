@@ -1,29 +1,54 @@
 package com.example.demo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
-import io.burt.jmespath.JmesPath;
-import io.burt.jmespath.gson.GsonRuntime;
-import org.jsoup.Jsoup;
-import org.jsoup.nodes.Document;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationContext;
+import org.springframework.core.env.Environment;
+import org.springframework.test.web.servlet.client.RestTestClient;
+import org.springframework.web.client.RestClient;
 
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureRestTestClient
 class AppTest {
 
+	@Autowired
+	private ApplicationContext contexto;
+
+	@Autowired
+	private RestTestClient cliente;
+
+	@Autowired
+	private RestClient.Builder restClientBuilder;
+
+	@Autowired
+	private Environment entorno;
+
 	@Test
-	void jsoupParseaHtml() {
-		Document doc = Jsoup.parse("<html><body><h1>Hola</h1></body></html>");
-		assertEquals("Hola", doc.selectFirst("h1").text());
+	void elContextoCarga() {
+		assertNotNull(contexto);
 	}
 
 	@Test
-	void jmesPathConsultaJson() {
-		JmesPath<JsonElement> jmespath = new GsonRuntime();
-		JsonElement input = JsonParser.parseString("{\"items\":[{\"name\":\"a\"},{\"name\":\"b\"}]}");
-		JsonElement result = jmespath.compile("items[1].name").search(input);
-		assertEquals("b", result.getAsString());
+	void rutaInexistenteResponde404() {
+		cliente.get().uri("/ruta-inexistente")
+				.exchange()
+				.expectStatus().isNotFound();
+	}
+
+	@Test
+	void restClientBuilderEstaDisponible() {
+		assertNotNull(restClientBuilder);
+	}
+
+	@Test
+	void urlsDeOpenMeteoEstanConfiguradas() {
+		assertEquals("https://api.open-meteo.com/v1/forecast", entorno.getProperty("open-meteo.forecast-url"));
+		assertEquals("https://geocoding-api.open-meteo.com/v1/search", entorno.getProperty("open-meteo.geocoding-url"));
 	}
 
 }
