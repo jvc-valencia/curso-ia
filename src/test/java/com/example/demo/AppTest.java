@@ -5,23 +5,22 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.env.Environment;
-import org.springframework.http.HttpStatus;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.web.client.RestClient;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@AutoConfigureTestRestTemplate
+@AutoConfigureRestTestClient
 class AppTest {
 
 	@Autowired
 	private ApplicationContext contexto;
 
 	@Autowired
-	private TestRestTemplate cliente;
+	private RestTestClient cliente;
 
 	@Autowired
 	private RestClient.Builder restClientBuilder;
@@ -36,9 +35,9 @@ class AppTest {
 
 	@Test
 	void rutaInexistenteResponde404() {
-		var respuesta = cliente.getForEntity("/ruta-inexistente", String.class);
-
-		assertEquals(HttpStatus.NOT_FOUND, respuesta.getStatusCode());
+		cliente.get().uri("/ruta-inexistente")
+				.exchange()
+				.expectStatus().isNotFound();
 	}
 
 	@Test
