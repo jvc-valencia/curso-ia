@@ -2,6 +2,8 @@ package com.example.demo.weather;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 import java.util.stream.IntStream;
 import org.springframework.stereotype.Service;
 
@@ -79,16 +81,23 @@ public class WeatherService {
 	 *         o supera las 10 ciudades
 	 */
 	public List<ResultadoTiempoActual> tiempoActualVarias(String cities) {
+		return consultarVarias(cities,
+				query -> ResultadoTiempoActual.exito(query, tiempoActual(query)),
+				ResultadoTiempoActual::fallo);
+	}
+
+	private <R> List<R> consultarVarias(
+			String cities, Function<String, R> consulta, BiFunction<String, String, R> fallo) {
 		return validarCiudades(cities).stream()
-				.map(this::consultarCiudad)
+				.map(query -> consultarCiudad(query, consulta, fallo))
 				.toList();
 	}
 
-	private ResultadoTiempoActual consultarCiudad(String query) {
+	private <R> R consultarCiudad(String query, Function<String, R> consulta, BiFunction<String, String, R> fallo) {
 		try {
-			return ResultadoTiempoActual.exito(query, tiempoActual(query));
+			return consulta.apply(query);
 		} catch (CiudadNoEncontradaException | OpenMeteoNoDisponibleException e) {
-			return ResultadoTiempoActual.fallo(query, e.getMessage());
+			return fallo.apply(query, e.getMessage());
 		}
 	}
 
