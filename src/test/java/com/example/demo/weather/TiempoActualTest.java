@@ -1,8 +1,6 @@
 package com.example.demo.weather;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.hamcrest.Matchers.startsWith;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
@@ -11,34 +9,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.util.List;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.restclient.test.autoconfigure.AutoConfigureMockRestServiceServer;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.client.MockRestServiceServer;
-import org.springframework.test.web.client.RequestMatcher;
 import org.springframework.test.web.client.ResponseActions;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.web.util.UriComponentsBuilder;
-import org.springframework.web.util.UriUtils;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-@AutoConfigureMockRestServiceServer
-class TiempoActualTest {
-
-	private static final String URL_GEOCODIFICACION = "https://geocoding-api.open-meteo.com/v1/search";
-	private static final String URL_PRONOSTICO = "https://api.open-meteo.com/v1/forecast";
-
-	private static final String RESPUESTA_GEOCODIFICACION = """
-			{"results":[{"id":3911925,"name":"La Paz","latitude":-16.5,"longitude":-68.15,
-			"country_code":"BO","country":"Bolivia","timezone":"America/La_Paz"}]}
-			""";
+class TiempoActualTest extends PruebaIntegracionOpenMeteo {
 
 	private static final String RESPUESTA_PRONOSTICO = """
 			{"latitude":-16.55536,"longitude":-68.12201,"timezone":"America/La_Paz",
@@ -47,17 +23,6 @@ class TiempoActualTest {
 			"apparent_temperature":1.7,"relative_humidity_2m":99,"wind_speed_10m":5.3,
 			"precipitation":0.2,"weather_code":45}}
 			""";
-
-	@Autowired
-	private MockMvc mockMvc;
-
-	@Autowired
-	private MockRestServiceServer servidor;
-
-	@AfterEach
-	void verificarPeticionesEsperadas() {
-		servidor.verify();
-	}
 
 	@Test
 	void deberiaDevolverElTiempoActualDeLaCiudad() throws Exception {
@@ -162,21 +127,6 @@ class TiempoActualTest {
 		mockMvc.perform(get("/weather/current").param("city", "La Paz"))
 				.andExpect(status().isBadGateway())
 				.andExpect(jsonPath("$.error").isNotEmpty());
-	}
-
-	// El matcher queryParam de Spring compara el valor sin decodificar; este lo decodifica.
-	private static RequestMatcher parametro(String nombre, String valorEsperado) {
-		return peticion -> {
-			var valores = UriComponentsBuilder.fromUri(peticion.getURI()).build().getQueryParams().get(nombre);
-			assertEquals(List.of(valorEsperado), valores.stream().map(valor -> UriUtils.decode(valor, UTF_8)).toList());
-		};
-	}
-
-	private ResponseActions simularGeocodificacion() {
-		var peticion = servidor.expect(requestTo(startsWith(URL_GEOCODIFICACION)));
-		peticion.andExpect(method(HttpMethod.GET));
-		peticion.andRespond(withSuccess(RESPUESTA_GEOCODIFICACION, MediaType.APPLICATION_JSON));
-		return peticion;
 	}
 
 	private ResponseActions simularPronostico() {
