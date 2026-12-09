@@ -21,11 +21,12 @@ Ninguna.
 - Convertir `App` en una clase `@SpringBootApplication` que arranca en el puerto 8080.
 - Eliminar `jsoup`, `jmespath-gson`, la dependencia explícita de `junit-jupiter` y los dos tests de demostración.
 - Conservar la verificación de JavaDoc con Checkstyle.
+- Definir en `application.properties` las URLs base de Open-Meteo: `open-meteo.forecast-url=https://api.open-meteo.com/v1/forecast` y `open-meteo.geocoding-url=https://geocoding-api.open-meteo.com/v1/search`.
 
 **Fuera del alcance (para futuras especificaciones):**
 
 - Endpoints `/weather/current` y `/weather/week`.
-- Cliente de Open-Meteo y configuración de sus URLs (pronóstico y geocodificación).
+- Cliente de Open-Meteo (llamadas HTTP y mapeo de respuestas); aquí solo se definen sus URLs.
 - Consulta de varias ciudades.
 - Spring Boot Actuator y health checks.
 
@@ -45,3 +46,4 @@ No aplica: esta especificación no introduce entidades ni validaciones.
 4. **Cliente HTTP.** Dado el contexto cargado, cuando se solicita un `RestClient.Builder`, entonces está disponible para inyección.
 5. **Jar ejecutable.** Dado el jar empaquetado y el puerto 8080 libre, cuando se ejecuta con `java -jar`, entonces el servicio queda escuchando en el puerto 8080.
 6. **Limpieza.** Dado el `pom.xml` actualizado, cuando se listan las dependencias del proyecto, entonces no aparecen `jsoup` ni `jmespath-gson`.
+7. **Configuración de Open-Meteo.** Dado el contexto cargado, cuando se leen las propiedades `open-meteo.forecast-url` y `open-meteo.geocoding-url`, entonces valen `https://api.open-meteo.com/v1/forecast` y `https://geocoding-api.open-meteo.com/v1/search`.
